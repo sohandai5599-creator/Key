@@ -14,25 +14,24 @@ async def on_ready():
     channel = client.get_channel(ch_id) or await client.fetch_channel(ch_id)
     if channel:
         print(f"Found channel #{channel.name}")
-        from bot.cogs.key_system import LuaProtectPanelView
+        from bot.cogs.key_system import SprayKeyPanelView
         from database.db import db
         await db.init_db()
         settings = await db.get_all_settings()
 
         embed = discord.Embed(
-            title=settings.get("panel_title", "LuaProtect Panel"),
-            description=f"Manage your key for **{settings.get('script_name', 'Chautari fishing')}** below.",
+            title=settings.get("panel_title", "Spray Key Panel"),
+            description=f"Manage your key for **{settings.get('script_name', 'Spray Key')}** below.",
             color=discord.Color.from_rgb(88, 101, 242)
         )
-        embed.set_author(name=settings.get("panel_header", "LuaProtect"))
-        embed.set_footer(text=settings.get("panel_footer", "LuaProtect Management System"))
+        embed.set_author(name=settings.get("panel_header", "Spray Key"))
+        embed.set_footer(text=settings.get("panel_footer", "Spray Key Management System"))
 
         class SendView(discord.ui.View):
             def __init__(self):
                 super().__init__(timeout=None)
                 self.add_item(discord.ui.Button(label="Redeem Key", style=discord.ButtonStyle.primary, emoji="🔑", custom_id="panel_btn_redeem"))
                 self.add_item(discord.ui.Button(label="Reset HWID", style=discord.ButtonStyle.secondary, emoji="🔄", custom_id="panel_btn_resethwid"))
-                self.add_item(discord.ui.Button(label="Get Loadstring", style=discord.ButtonStyle.success, emoji="📜", custom_id="panel_btn_loadstring"))
                 self.add_item(discord.ui.Button(label="Key Info", style=discord.ButtonStyle.secondary, emoji="ℹ️", custom_id="panel_btn_keyinfo"))
 
         view = SendView()
@@ -40,7 +39,7 @@ async def on_ready():
         try:
             old_msg = await channel.fetch_message(1576742773422559436)
             await old_msg.edit(embed=embed, view=view)
-            print("✅ Existing message updated to remove 'Get Key'!")
+            print("✅ Existing Spray Key panel updated!")
         except Exception:
             msg = await channel.send(embed=embed, view=view)
             print(f"✅ Panel posted successfully! Message ID: {msg.id}")

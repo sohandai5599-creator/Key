@@ -27,6 +27,13 @@ persistent database before using this deployment for real access keys.
 Vercel hosts only the web app; the Discord bot and its expiry worker require
 an always-running host.
 
+In `/admin`, click **Edit Panel** beside the panel preview to change the script
+name, header, title, and footer. Click **Save Panel** to apply the edit. The
+default branding is **Spray Key**. The panel contains Redeem Key, Reset HWID,
+and Key Info; it no longer distributes a loadstring. Newly posted Discord
+panels use the saved text when the bot shares this database. Existing Discord
+messages must be updated or reposted using the updated bot.
+
 ---
 
 ## ✨ Features

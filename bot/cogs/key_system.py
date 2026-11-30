@@ -110,8 +110,8 @@ class RedeemModal(discord.ui.Modal, title="Redeem Access Key"):
         await interaction.followup.send(embed=embed, ephemeral=True)
 
 
-class LuaProtectPanelView(discord.ui.View):
-    """Persistent interactive panel matching LuaProtect style with buttons"""
+class SprayKeyPanelView(discord.ui.View):
+    """Persistent interactive panel matching Spray Key style with buttons"""
     def __init__(self, bot):
         super().__init__(timeout=None)
         self.bot = bot
@@ -136,44 +136,6 @@ class LuaProtectPanelView(discord.ui.View):
             ),
             color=discord.Color.blue()
         )
-        await interaction.followup.send(embed=embed, ephemeral=True)
-
-    @discord.ui.button(label="Get Loadstring", style=discord.ButtonStyle.success, emoji="📜", custom_id="panel_btn_loadstring")
-    async def get_loadstring_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Delivers script loadstring if user holds an active key"""
-        await interaction.response.defer(ephemeral=True)
-        active_key = await db.get_active_key_by_user(str(interaction.user.id))
-
-        if not active_key:
-            embed = discord.Embed(
-                title="🔒 Access Required",
-                description=(
-                    "You do not currently have an active key!\n\n"
-                    "Please click **Get Key** to generate a free 1-hour access key, then click **Redeem Key** above."
-                ),
-                color=discord.Color.orange()
-            )
-            embed.add_field(name="🌐 Key Generator", value=f"[Click here to get a key via LootLabs]({BASE_URL})")
-            await interaction.followup.send(embed=embed, ephemeral=True)
-            return
-
-        settings = await db.get_all_settings()
-        loadstring_code = settings.get("loadstring", 'loadstring(game:HttpGet("https://raw.githubusercontent.com/keyhub/loader.lua"))()')
-        script_name = settings.get("script_name", "Chautari fishing")
-
-        embed = discord.Embed(
-            title=f"📜 Script Loadstring - {script_name}",
-            description="Copy the script below and paste it into your executor:",
-            color=discord.Color.green()
-        )
-        embed.add_field(
-            name="Lua Loadstring",
-            value=f"```lua\n{loadstring_code}\n```",
-            inline=False
-        )
-        embed.add_field(name="⏳ Key Expires In", value=f"<t:{active_key['expires_at']}:R>", inline=True)
-        embed.set_footer(text="Keep your key active to maintain script access.")
-
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     @discord.ui.button(label="Key Info", style=discord.ButtonStyle.secondary, emoji="ℹ️", custom_id="panel_btn_keyinfo")
@@ -208,7 +170,7 @@ class LuaProtectPanelView(discord.ui.View):
 
 
 class KeySystemCog(commands.Cog):
-    """Commands and panel sender for KeyHub / LuaProtect"""
+    """Commands and panel sender for KeyHub / Spray Key"""
 
     def __init__(self, bot):
         self.bot = bot
@@ -224,12 +186,12 @@ class KeySystemCog(commands.Cog):
         return False
 
     async def create_panel_embed(self) -> discord.Embed:
-        """Builds the LuaProtect embed using current web/db settings"""
+        """Builds the Spray Key embed using current web/db settings"""
         settings = await db.get_all_settings()
-        header = settings.get("panel_header", "LuaProtect")
-        title = settings.get("panel_title", "LuaProtect Panel")
-        script_name = settings.get("script_name", "Chautari fishing")
-        footer = settings.get("panel_footer", "LuaProtect Management System")
+        header = settings.get("panel_header", "Spray Key")
+        title = settings.get("panel_title", "Spray Key Panel")
+        script_name = settings.get("script_name", "Spray Key")
+        footer = settings.get("panel_footer", "Spray Key Management System")
 
         embed = discord.Embed(
             title=title,
@@ -244,15 +206,15 @@ class KeySystemCog(commands.Cog):
     # PANEL COMMANDS
     # ==========================================
 
-    @app_commands.command(name="panel", description="Post the LuaProtect interactive key management panel")
+    @app_commands.command(name="panel", description="Post the Spray Key interactive key management panel")
     async def panel_command(self, interaction: discord.Interaction):
-        """Sends the LuaProtect panel with interactive buttons"""
+        """Sends the Spray Key panel with interactive buttons"""
         if not self.is_admin(interaction):
             await interaction.response.send_message("⛔ Only administrators can send the panel.", ephemeral=True)
             return
 
         embed = await self.create_panel_embed()
-        view = LuaProtectPanelView(self.bot)
+        view = SprayKeyPanelView(self.bot)
         await interaction.channel.send(embed=embed, view=view)
         await interaction.response.send_message("✅ Panel successfully deployed to this channel!", ephemeral=True)
 
@@ -265,7 +227,7 @@ class KeySystemCog(commands.Cog):
             return
 
         embed = await self.create_panel_embed()
-        view = LuaProtectPanelView(self.bot)
+        view = SprayKeyPanelView(self.bot)
         await channel.send(embed=embed, view=view)
         await interaction.response.send_message(f"✅ Panel sent to {channel.mention}!", ephemeral=True)
 
@@ -274,7 +236,7 @@ class KeySystemCog(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def prefix_panel(self, ctx):
         embed = await self.create_panel_embed()
-        view = LuaProtectPanelView(self.bot)
+        view = SprayKeyPanelView(self.bot)
         await ctx.send(embed=embed, view=view)
 
     # Prefix command fallback: !sync

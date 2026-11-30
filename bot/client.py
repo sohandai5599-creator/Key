@@ -37,13 +37,13 @@ class KeyHubBot(commands.Bot):
 
     async def setup_hook(self):
         # Load cogs
-        from bot.cogs.key_system import KeySystemCog, LuaProtectPanelView
+        from bot.cogs.key_system import KeySystemCog, SprayKeyPanelView
         await self.add_cog(KeySystemCog(self))
         logger.info("Loaded KeySystemCog.")
 
         # Register persistent panel view so buttons never expire across restarts
-        self.add_view(LuaProtectPanelView(self))
-        logger.info("Registered persistent LuaProtectPanelView.")
+        self.add_view(SprayKeyPanelView(self))
+        logger.info("Registered persistent SprayKeyPanelView.")
 
         # Start expiration background loop
         self.check_expired_keys_loop.start()
@@ -74,7 +74,7 @@ class KeyHubBot(commands.Bot):
         # Set rich presence activity
         activity = discord.Activity(
             type=discord.ActivityType.watching,
-            name=f"/panel | LuaProtect"
+            name=f"/panel | Spray Key"
         )
         await self.change_presence(status=discord.Status.online, activity=activity)
 
@@ -105,18 +105,18 @@ class KeyHubBot(commands.Bot):
 
     async def send_panel_to_channel(self, channel_id: int) -> dict:
 
-        """Sends the LuaProtect interactive panel into a specific Discord channel"""
+        """Sends the Spray Key interactive panel into a specific Discord channel"""
         try:
             channel = self.get_channel(channel_id) or await self.fetch_channel(channel_id)
             if not channel:
                 return {"success": False, "error": f"Channel ID {channel_id} not found."}
 
-            from bot.cogs.key_system import LuaProtectPanelView
+            from bot.cogs.key_system import SprayKeyPanelView
             settings = await db.get_all_settings()
-            header = settings.get("panel_header", "LuaProtect")
-            title = settings.get("panel_title", "LuaProtect Panel")
-            script_name = settings.get("script_name", "Chautari fishing")
-            footer = settings.get("panel_footer", "LuaProtect Management System")
+            header = settings.get("panel_header", "Spray Key")
+            title = settings.get("panel_title", "Spray Key Panel")
+            script_name = settings.get("script_name", "Spray Key")
+            footer = settings.get("panel_footer", "Spray Key Management System")
 
             embed = discord.Embed(
                 title=title,
@@ -126,7 +126,7 @@ class KeyHubBot(commands.Bot):
             embed.set_author(name=header)
             embed.set_footer(text=footer)
 
-            view = LuaProtectPanelView(self)
+            view = SprayKeyPanelView(self)
             msg = await channel.send(embed=embed, view=view)
             return {"success": True, "message_id": str(msg.id), "channel_name": channel.name}
         except Exception as e:
@@ -253,7 +253,7 @@ class KeyHubBot(commands.Bot):
                             )
                             dm_embed.add_field(name="🔑 Key", value=f"`{key_str}`", inline=True)
                             dm_embed.add_field(name="🌐 Get New Key", value=f"[Click Here to Generate]({BASE_URL})", inline=True)
-                            dm_embed.set_footer(text="LuaProtect / KeyHub Automated Access System")
+                            dm_embed.set_footer(text="Spray Key / KeyHub Automated Access System")
                             await user.send(embed=dm_embed)
                     except Exception:
                         pass

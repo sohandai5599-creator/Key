@@ -71,6 +71,18 @@ class Database:
             """)
 
 
+            # Replace legacy defaults once, preserving custom panel text.
+            cursor = await db.execute("SELECT value FROM system_settings WHERE key = '_spray_panel_migrated'")
+            if await cursor.fetchone() is None:
+                for key, old, new in [
+                    ("script_name", "Chautari fishing", "Spray Key"),
+                    ("panel_title", "LuaProtect Panel", "Spray Key Panel"),
+                    ("panel_header", "LuaProtect", "Spray Key"),
+                    ("panel_footer", "LuaProtect Management System", "Spray Key Management System"),
+                ]:
+                    await db.execute("UPDATE system_settings SET value = ? WHERE key = ? AND value = ?", (new, key, old))
+                await db.execute("INSERT INTO system_settings (key, value) VALUES ('_spray_panel_migrated', '1')")
+
             # Create performance indexes
             await db.execute("CREATE INDEX IF NOT EXISTS idx_keys_string ON keys(key_string);")
             await db.execute("CREATE INDEX IF NOT EXISTS idx_keys_status ON keys(status);")
@@ -354,14 +366,22 @@ class Database:
             )
             await db.commit()
 
+    async def set_settings(self, settings: Dict[str, str]):
+        """Save a complete panel edit in one transaction."""
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.executemany(
+                "INSERT OR REPLACE INTO system_settings (key, value) VALUES (?, ?)",
+                list(settings.items()),
+            )
+            await db.commit()
+
     async def get_all_settings(self) -> Dict[str, str]:
         """Fetch all dynamic settings as a dictionary"""
         defaults = {
-            "script_name": "Chautari fishing",
-            "panel_title": "LuaProtect Panel",
-            "panel_header": "LuaProtect",
-            "panel_footer": "LuaProtect Management System",
-            "loadstring": 'loadstring(game:HttpGet("https://raw.githubusercontent.com/keyhub/script/main/loader.lua"))()',
+            "script_name": "Spray Key",
+            "panel_title": "Spray Key Panel",
+            "panel_header": "Spray Key",
+            "panel_footer": "Spray Key Management System",
             "panel_color": "#5865F2",
         }
         async with aiosqlite.connect(self.db_path) as db:

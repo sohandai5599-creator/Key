@@ -455,21 +455,24 @@ async def admin_delete_key(request: Request, key_id: int = Form(...)):
 @app.post("/admin/settings")
 async def admin_update_settings(
     request: Request,
-    script_name: str = Form(...),
-    panel_title: str = Form(...),
-    panel_header: str = Form(...),
-    panel_footer: str = Form(...),
-    loadstring: str = Form(...)
+    script_name: str = Form(..., max_length=256),
+    panel_title: str = Form(..., max_length=256),
+    panel_header: str = Form(..., max_length=256),
+    panel_footer: str = Form(..., max_length=2048)
 ):
     """Save dynamic panel and script settings from the web dashboard"""
     if not is_admin(request):
         return RedirectResponse(url="/admin", status_code=303)
 
-    await db.set_setting("script_name", script_name.strip())
-    await db.set_setting("panel_title", panel_title.strip())
-    await db.set_setting("panel_header", panel_header.strip())
-    await db.set_setting("panel_footer", panel_footer.strip())
-    await db.set_setting("loadstring", loadstring.strip())
+    settings = {
+        "script_name": script_name.strip(),
+        "panel_title": panel_title.strip(),
+        "panel_header": panel_header.strip(),
+        "panel_footer": panel_footer.strip(),
+    }
+    if not all(settings.values()):
+        raise HTTPException(status_code=422, detail="Panel text cannot be blank.")
+    await db.set_settings(settings)
 
     return RedirectResponse(url="/admin?msg=Panel+and+script+settings+updated+successfully!", status_code=303)
 

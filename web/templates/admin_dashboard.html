@@ -157,19 +157,22 @@
         </div>
     </div>
 
-    <!-- LuaProtect Live Panel Preview & Quick Deploy Card -->
+    <!-- Live Panel Preview & Quick Deploy Card -->
     <div class="gradient-border p-1 mb-8">
         <div class="gradient-border-inner p-6">
             <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
                 <!-- Visual preview of Discord Panel -->
                 <div class="w-full lg:w-3/5 bg-[#2b2d31] rounded-2xl p-5 border border-white/10 text-left font-sans shadow-xl">
+                    <div class="flex justify-end mb-3">
+                        <button type="button" onclick="document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('panel-script-name').focus()" class="px-3 py-2 rounded-lg text-sm font-semibold text-white bg-[#5865F2] hover:bg-[#4752c4]">Edit Panel</button>
+                    </div>
                     <div class="text-[11px] text-slate-400 font-medium mb-1 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-brand-400"></span>
-                        <span>{{ panel_settings.panel_header }}</span>
+                        <span data-panel-preview="panel_header">{{ panel_settings.panel_header }}</span>
                     </div>
-                    <div class="text-base font-bold text-white mb-1.5">{{ panel_settings.panel_title }}</div>
+                    <div data-panel-preview="panel_title" class="text-base font-bold text-white mb-1.5">{{ panel_settings.panel_title }}</div>
                     <div class="text-xs text-slate-300 mb-4">
-                        Manage your key for <span class="text-white font-bold">{{ panel_settings.script_name }}</span> below.
+                        Manage your key for <span data-panel-preview="script_name" class="text-white font-bold">{{ panel_settings.script_name }}</span> below.
                     </div>
                     
                     <!-- Discord Buttons -->
@@ -180,14 +183,11 @@
                         <span class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-[#4e5058] flex items-center gap-1.5 shadow">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reset HWID
                         </span>
-                        <span class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-[#248046] flex items-center gap-1.5 shadow">
-                            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i> Get Loadstring
-                        </span>
                         <span class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-[#4e5058] flex items-center gap-1.5 shadow">
                             <i data-lucide="info" class="w-3.5 h-3.5"></i> Key Info
                         </span>
                     </div>
-                    <div class="text-[10px] text-slate-400">{{ panel_settings.panel_footer }}</div>
+                    <div data-panel-preview="panel_footer" class="text-[10px] text-slate-400">{{ panel_settings.panel_footer }}</div>
                 </div>
 
                 <!-- Deploy Controls -->
@@ -463,7 +463,7 @@
 
 <div id="settings-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-white/10 relative text-left">
-        <button onclick="document.getElementById('settings-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <button onclick="closePanelSettings()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
         </button>
 
@@ -471,41 +471,36 @@
             <i data-lucide="sliders" class="w-5 h-5 text-brand-400"></i>
             Script & Panel Settings
         </h3>
-        <p class="text-xs text-slate-400 mb-6">Customize the script name, panel appearance, and delivered loadstring.</p>
+        <p class="text-sm text-slate-400 mb-6">Change the script name, header, title, and footer shown in your panel.</p>
 
-        <form method="POST" action="/admin/settings" class="space-y-4">
+        <form id="panel-settings-form" method="POST" action="/admin/settings" class="space-y-4">
             <div>
-                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Script Name</label>
-                <input type="text" name="script_name" value="{{ panel_settings.script_name }}" required placeholder="e.g. Chautari fishing" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                <label for="panel-script-name" class="block text-sm font-semibold text-slate-300 mb-1">Script Name</label>
+                <input type="text" id="panel-script-name" name="script_name" value="{{ panel_settings.script_name }}" maxlength="256" required placeholder="Your script name" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-brand-500">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Panel Header</label>
-                    <input type="text" name="panel_header" value="{{ panel_settings.panel_header }}" required placeholder="LuaProtect" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                    <label for="panel-header" class="block text-sm font-semibold text-slate-300 mb-1">Panel Header</label>
+                    <input type="text" id="panel-header" name="panel_header" value="{{ panel_settings.panel_header }}" maxlength="256" required placeholder="Spray Key" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-brand-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Panel Title</label>
-                    <input type="text" name="panel_title" value="{{ panel_settings.panel_title }}" required placeholder="LuaProtect Panel" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                    <label for="panel-title" class="block text-sm font-semibold text-slate-300 mb-1">Panel Title</label>
+                    <input type="text" id="panel-title" name="panel_title" value="{{ panel_settings.panel_title }}" maxlength="256" required placeholder="Spray Key Panel" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-brand-500">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Panel Footer Text</label>
-                <input type="text" name="panel_footer" value="{{ panel_settings.panel_footer }}" required placeholder="LuaProtect Management System" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Script Loadstring (Given upon clicking 'Get Loadstring')</label>
-                <textarea name="loadstring" rows="3" required placeholder='loadstring(game:HttpGet("https://..."))()' class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-brand-500">{{ panel_settings.loadstring }}</textarea>
+                <label for="panel-footer" class="block text-sm font-semibold text-slate-300 mb-1">Panel Footer Text</label>
+                <input type="text" id="panel-footer" name="panel_footer" value="{{ panel_settings.panel_footer }}" maxlength="2048" required placeholder="Spray Key Management System" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-brand-500">
             </div>
 
             <div class="pt-2 flex items-center justify-end gap-3">
-                <button type="button" onclick="document.getElementById('settings-modal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-surface-100">
+                <button type="button" onclick="closePanelSettings()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-surface-100">
                     Cancel
                 </button>
                 <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 shadow-lg shadow-brand-500/25">
-                    Save Configuration
+                    Save Panel
                 </button>
             </div>
         </form>
@@ -543,5 +538,25 @@
         </form>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const panelForm = document.getElementById('panel-settings-form');
+    function closePanelSettings() {
+        panelForm.reset();
+        document.querySelectorAll('[data-panel-preview]').forEach((element) => {
+            element.textContent = panelForm.elements[element.dataset.panelPreview].value;
+        });
+        document.getElementById('settings-modal').classList.add('hidden');
+    }
+    panelForm.addEventListener('input', (event) => {
+        document.querySelectorAll('[data-panel-preview]').forEach((element) => {
+            if (element.dataset.panelPreview === event.target.name) {
+                element.textContent = event.target.value;
+            }
+        });
+    });
+</script>
 {% endblock %}
 
