@@ -13,7 +13,7 @@ DISCORD_GUILD_ID = int(os.getenv("DISCORD_GUILD_ID", "0")) if os.getenv("DISCORD
 DISCORD_ROLE_ID = int(os.getenv("DISCORD_ROLE_ID", "0")) if os.getenv("DISCORD_ROLE_ID", "").strip().isdigit() else 0
 DISCORD_LOG_CHANNEL_ID = int(os.getenv("DISCORD_LOG_CHANNEL_ID", "0")) if os.getenv("DISCORD_LOG_CHANNEL_ID", "").strip().isdigit() else None
 DISCORD_ADMIN_ROLE_ID = int(os.getenv("DISCORD_ADMIN_ROLE_ID", "0")) if os.getenv("DISCORD_ADMIN_ROLE_ID", "").strip().isdigit() else None
-DISCORD_INVITE_URL = os.getenv("DISCORD_INVITE_URL", "https://discord.gg/").strip()
+DISCORD_INVITE_URL = os.getenv("DISCORD_INVITE_URL", "https://discord.gg/pWXwJjW2eT").strip()
 
 # Web Server Configuration
 WEB_HOST = os.getenv("WEB_HOST", "0.0.0.0").strip()

@@ -113,7 +113,7 @@ DISCORD_ROLE_ID=123456789012345678
 DISCORD_LOG_CHANNEL_ID=
 
 # Your Discord invite link displayed on the web
-DISCORD_INVITE_URL=https://discord.gg/yourserver
+DISCORD_INVITE_URL=https://discord.gg/pWXwJjW2eT
 
 # Admin Dashboard Password (at /admin)
 ADMIN_PASSWORD=admin123
