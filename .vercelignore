@@ -15,5 +15,6 @@ send_panel.py
 test_system.py
 test_lootlabs.py
 test_panel_settings.py
+test_redemption.py
 run.bat
 keyhub.service

@@ -1,9 +1,10 @@
+import asyncio
 import aiosqlite
 import secrets
 import string
 import time
 from typing import Optional, List, Dict, Any
-from config import DB_PATH, KEY_PREFIX, DEFAULT_KEY_DURATION_SECONDS
+from config import DB_PATH, KEY_PREFIX, DEFAULT_KEY_DURATION_SECONDS, BASE_URL
 
 
 def generate_random_key(prefix: str = KEY_PREFIX) -> str:
@@ -168,74 +169,76 @@ class Database:
         user_id: str,
         username: str,
         guild_id: str,
-        role_id: str
+        role_id: str,
+        grant_role=None,
     ) -> Dict[str, Any]:
-        """
-        Redeems a key for a user:
-        - If the key is 'unused', activates it.
-        - Calculates expires_at = now + duration_seconds (or adds to current active key if user already has time remaining).
-        """
-        now = int(time.time())
-        key = await self.get_key(key_string)
-        if not key:
+        """Serialize redemption, confirm role delivery, and safely retry grants."""
+        # Populate a key fetched from the web before taking the write lock.
+        if not await self.get_key(key_string):
             return {"success": False, "error": "Invalid key: Key does not exist."}
-
-        if key["status"] == "active":
-            return {"success": False, "error": "This key has already been redeemed and is currently in use."}
-        if key["status"] == "expired":
-            return {"success": False, "error": "This key has already expired."}
-        if key["status"] == "revoked":
-            return {"success": False, "error": "This key has been revoked by an administrator."}
-
-        duration = key["duration_seconds"]
-        
-        # Check if user already has an active key: extend their time!
-        active_key = await self.get_active_key_by_user(user_id)
-        if active_key and active_key["expires_at"] > now:
-            # Base expiry from existing remaining time
-            new_expires_at = active_key["expires_at"] + duration
-            extended = True
-        else:
-            new_expires_at = now + duration
-            extended = False
-
-        # If key has a specific role assigned at generation, use it; otherwise use default
-        final_role_id = key.get("role_id") or role_id
-
-        async with aiosqlite.connect(self.db_path) as db:
-            db.row_factory = aiosqlite.Row
-            await db.execute(
-                """
-                UPDATE keys 
-                SET status = 'active',
-                    redeemed_at = ?,
-                    expires_at = ?,
-                    redeemed_by_user_id = ?,
-                    redeemed_by_username = ?,
-                    guild_id = ?,
-                    role_id = ?
-                WHERE id = ?
-                """,
-                (
-                    now,
-                    new_expires_at,
-                    str(user_id),
-                    username,
-                    str(guild_id),
-                    str(final_role_id),
-                    key["id"],
-                )
+        user_id, guild_id, role_id = str(user_id), str(guild_id), str(role_id)
+        async with aiosqlite.connect(self.db_path, timeout=30) as connection:
+            connection.row_factory = aiosqlite.Row
+            await connection.execute("BEGIN IMMEDIATE")
+            cursor = await connection.execute(
+                "SELECT * FROM keys WHERE key_string = ?", (key_string.strip().upper(),)
             )
-            await db.commit()
+            row = await cursor.fetchone()
+            if row is None:
+                return {"success": False, "error": "Invalid key: Key does not exist."}
+            key = dict(row)
+            now = int(time.time())
+            restored = key["status"] == "active"
+            if restored:
+                if key.get("redeemed_by_user_id") != user_id or key.get("guild_id") != guild_id:
+                    return {"success": False, "error": "This key has already been redeemed by another user or in another server."}
+                if not key.get("expires_at") or key["expires_at"] <= now:
+                    return {"success": False, "error": "This key has already expired."}
+            elif key["status"] != "unused":
+                return {"success": False, "error": f"This key is {key['status']} and cannot be redeemed."}
+
+            final_role_id = str(key.get("role_id") or role_id)
+            if grant_role is not None:
+                try:
+                    granted = await grant_role(final_role_id)
+                except Exception:
+                    granted = False
+                if not granted:
+                    return {"success": False, "error": "Discord could not grant the access role. Your key was not changed. Please retry or ask an administrator to check the bot's role permissions."}
+
+            if restored:
+                return {
+                    "success": True, "key": key, "restored": True,
+                    "extended": False, "duration_seconds": key["duration_seconds"],
+                    "expires_at": key["expires_at"], "role_id": final_role_id,
+                }
+
+            cursor = await connection.execute(
+                "SELECT MAX(expires_at) AS expires_at FROM keys "
+                "WHERE redeemed_by_user_id = ? AND guild_id = ? AND role_id = ? "
+                "AND status = 'active' AND expires_at > ?",
+                (user_id, guild_id, final_role_id, now),
+            )
+            active = await cursor.fetchone()
+            active_expiry = active["expires_at"]
+            duration = key["duration_seconds"]
+            new_expires_at = (active_expiry or now) + duration
+            await connection.execute(
+                "UPDATE keys SET status = 'active', redeemed_at = ?, expires_at = ?, "
+                "redeemed_by_user_id = ?, redeemed_by_username = ?, guild_id = ?, role_id = ? "
+                "WHERE id = ? AND status = 'unused'",
+                (now, new_expires_at, user_id, username, guild_id, final_role_id, key["id"]),
+            )
+            await connection.commit()
 
         updated_key = await self.get_key_by_id(key["id"])
+        sync = getattr(self, "_sync_redeem_remote", None)
+        if sync is not None and BASE_URL and not BASE_URL.startswith(("http://localhost", "http://127.0.0.1")):
+            asyncio.create_task(sync(key_string, user_id, username, guild_id, final_role_id))
         return {
-            "success": True,
-            "key": updated_key,
-            "extended": extended,
-            "duration_seconds": duration,
-            "expires_at": new_expires_at,
-            "role_id": str(final_role_id)
+            "success": True, "key": updated_key, "restored": False,
+            "extended": bool(active_expiry), "duration_seconds": duration,
+            "expires_at": new_expires_at, "role_id": final_role_id,
         }
 
 

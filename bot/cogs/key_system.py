@@ -53,7 +53,7 @@ class RedeemModal(discord.ui.Modal, title="Redeem Access Key"):
 
 
         # Attempt redemption in database
-        result = await db.redeem_key(
+        result = await self.bot.redeem_access_key(
             key_string=key_str,
             user_id=str(user.id),
             username=str(user),
@@ -72,29 +72,12 @@ class RedeemModal(discord.ui.Modal, title="Redeem Access Key"):
             await interaction.followup.send(embed=embed, ephemeral=True)
             return
 
-        # Add role to user
-        added = await self.bot.add_role_to_user(
-            guild_id=guild.id,
-            user_id=user.id,
-            role_id=target_role_id,
-            reason=f"KeyHub: Redeemed key {key_str}"
-        )
-
-        if not added:
-            await interaction.followup.send(
-                "⚠️ Key redeemed in database, but could not grant role! "
-                "Ensure the bot's role is positioned **higher** than the target role in Server Settings -> Roles, "
-                "and that the bot has 'Manage Roles' permission.",
-                ephemeral=True
-            )
-            return
-
         expires_at = result["expires_at"]
         duration_hours = round(result["duration_seconds"] / 3600, 1)
         extended = result.get("extended", False)
 
         embed = discord.Embed(
-            title="🎉 Key Successfully Redeemed!",
+            title="✅ Access Restored" if result.get("restored") else "🎉 Key Successfully Redeemed!",
             description=(
                 f"Welcome <@{user.id}>! Your access has been activated.\n"
                 f"{'**Your existing active key time was extended!**' if extended else ''}"
@@ -282,7 +265,7 @@ class KeySystemCog(commands.Cog):
             return
 
 
-        result = await db.redeem_key(
+        result = await self.bot.redeem_access_key(
             key_string=clean_key,
             user_id=str(user.id),
             username=str(user),
@@ -297,16 +280,11 @@ class KeySystemCog(commands.Cog):
             await interaction.followup.send(embed=embed, ephemeral=True)
             return
 
-        added = await self.bot.add_role_to_user(guild.id, user.id, target_role_id, reason=f"Redeemed {clean_key}")
-        if not added:
-            await interaction.followup.send("⚠️ Key redeemed in database, but the bot could not assign the role. Please check role hierarchy.", ephemeral=True)
-            return
-
         expires_at = result["expires_at"]
         duration_hours = round(result["duration_seconds"] / 3600, 1)
 
         embed = discord.Embed(
-            title="🎉 Key Successfully Redeemed!",
+            title="✅ Access Restored" if result.get("restored") else "🎉 Key Successfully Redeemed!",
             description=f"Welcome <@{user.id}>! Your access has been activated.",
             color=discord.Color.green()
         )

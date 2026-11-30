@@ -34,6 +34,12 @@ and Key Info; it no longer distributes a loadstring. Newly posted Discord
 panels use the saved text when the bot shares this database. Existing Discord
 messages must be updated or reposted using the updated bot.
 
+Discord redemption checks role permissions before activation and leaves an
+unused key unchanged if role delivery fails. The same user can retry an active
+key in its original server to restore a missing role, with its original expiry.
+Another user or server cannot reuse it. Simultaneous requests are serialized
+so one key cannot activate access for two people.
+
 ---
 
 ## ✨ Features

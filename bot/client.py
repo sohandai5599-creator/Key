@@ -155,7 +155,7 @@ class KeyHubBot(commands.Bot):
             return False
 
         try:
-            member = guild.get_member(user_id) or await guild.fetch_member(user_id)
+            member = await guild.fetch_member(user_id)
         except Exception as e:
             logger.error(f"Could not fetch member {user_id}: {e}")
             return False
@@ -171,6 +171,31 @@ class KeyHubBot(commands.Bot):
         except Exception as e:
             logger.error(f"Failed to add role: {e}")
             return False
+
+    async def redeem_access_key(self, key_string, user_id, username, guild_id, role_id):
+        """Validate Discord access before consuming a key; retry existing grants."""
+        guild = self.get_guild(int(guild_id))
+        if guild is None:
+            return {"success": False, "error": "The bot is not connected to this server. Your key was not used."}
+        role = guild.get_role(int(role_id))
+        member = guild.me
+        if role is None or role.is_default() or role.managed:
+            return {"success": False, "error": "The access role cannot be assigned. Ask an administrator to configure a normal server role."}
+        if member is None or not member.guild_permissions.manage_roles:
+            return {"success": False, "error": "The bot needs Manage Roles permission. Your key was not used."}
+        if member.top_role <= role:
+            return {"success": False, "error": f"Move the bot's role above {role.name} in Server Settings > Roles, then retry this key."}
+
+        async def grant(final_role_id):
+            return await self.add_role_to_user(
+                int(guild_id), int(user_id), int(final_role_id),
+                reason="Spray Key: access key redemption",
+            )
+
+        return await db.redeem_key(
+            key_string=key_string, user_id=str(user_id), username=username,
+            guild_id=str(guild_id), role_id=str(role_id), grant_role=grant,
+        )
 
     async def remove_role_from_user(
         self,
