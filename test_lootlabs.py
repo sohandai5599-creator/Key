@@ -17,7 +17,7 @@ class LootLabsFlowTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.path_patch = patch.object(web.db, "db_path", Path(self.temp.name) / "test.sqlite")
         self.mode_patch = patch.object(web, "LOOTLABS_TEST_MODE", False)
-        self.link_patch = patch.object(web, "LOOTLABS_LINK_URL", "https://lootdest.org/s?RlVpREPM")
+        self.link_patch = patch.object(web, "LOOTLABS_LINK_URL", "https://loot-link.com/s?ZotyY8T2")
         for item in [self.path_patch, self.mode_patch, self.link_patch]:
             item.start()
             self.addCleanup(item.stop)
@@ -27,7 +27,7 @@ class LootLabsFlowTests(unittest.TestCase):
     def test_redirect_and_return_in_same_browser(self):
         response = self.client.get("/getkey", follow_redirects=False)
         self.assertEqual(response.status_code, 303)
-        self.assertEqual(response.headers["location"], "https://lootdest.org/s?RlVpREPM")
+        self.assertEqual(response.headers["location"], "https://loot-link.com/s?ZotyY8T2")
         cookie = response.headers["set-cookie"]
         for flag in ["HttpOnly", "Secure", "SameSite=lax", "Path=/lootlab-callback"]:
             self.assertIn(flag, cookie)
@@ -60,7 +60,7 @@ class LootLabsFlowTests(unittest.TestCase):
         self.client.get("/getkey", follow_redirects=False)
         sid = self.client.cookies.get(web.LOOTLABS_COOKIE)
         response = self.client.get("/lootlab-gateway", params={"session": sid}, follow_redirects=False)
-        self.assertEqual(response.headers["location"], "https://lootdest.org/s?RlVpREPM")
+        self.assertEqual(response.headers["location"], "https://loot-link.com/s?ZotyY8T2")
 
     def test_demo_flow_is_explicitly_opt_in(self):
         with patch.object(web, "LOOTLABS_TEST_MODE", True):

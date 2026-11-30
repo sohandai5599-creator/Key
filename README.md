@@ -161,11 +161,11 @@ When you are ready to earn from your LootLabs links:
    ```
    https://key-mu-liart.vercel.app/lootlab-callback
    ```
-3. The configured LootLabs link is `https://lootdest.org/s?RlVpREPM`.
+3. The configured LootLabs link is `https://loot-link.com/s?ZotyY8T2`.
 4. Update your `.env`:
    ```env
    LOOTLABS_TEST_MODE=false
-   LOOTLABS_LINK_URL=https://lootdest.org/s?RlVpREPM
+   LOOTLABS_LINK_URL=https://loot-link.com/s?ZotyY8T2
    ```
 5. When users click **Start LootLabs & Get Key**, they will be directed through LootLabs, and when completed, redirected straight to their generated 1-hour key!
 
