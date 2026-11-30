@@ -1,0 +1,17 @@
+.env
+.env.*
+data/
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+venv/
+.vercel-source/
+*.zip
+bot/
+main.py
+list_roles.py
+send_panel.py
+test_system.py
+run.bat
+keyhub.service

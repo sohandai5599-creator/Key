@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Your 1-Hour Access Key - KeyHub{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 pt-12 pb-24 text-center">
+    <!-- Success Badge -->
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-400 mb-6">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span>LootLabs Completed &bull; Key Generated</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+        Here is Your <span class="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">Access Key</span>
+    </h1>
+    
+    <p class="text-sm sm:text-base text-slate-400 max-w-lg mx-auto mb-8">
+        Your key has been generated with a <span class="text-white font-semibold">{{ (key.duration_seconds / 3600)|round(1) }} Hour</span> duration. 
+        Copy the key below and redeem it in our Discord server to activate your role.
+    </p>
+
+    <!-- Key Display Card -->
+    <div class="gradient-border p-1 shadow-2xl shadow-brand-500/25 mb-10">
+        <div class="gradient-border-inner p-6 sm:p-8">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                Generated Access Key
+            </div>
+
+            <!-- Glowing Key Box -->
+            <div class="relative bg-surface-100 rounded-2xl p-5 sm:p-6 border border-brand-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 key-glow">
+                <div class="font-mono text-xl sm:text-2xl font-black text-transparent bg-gradient-to-r from-accent-400 via-white to-brand-300 bg-clip-text tracking-wider select-all" id="key-text">
+                    {{ key.key_string }}
+                </div>
+                
+                <button onclick="copyKey()" id="copy-btn" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-brand-500/25 transition-all active:scale-95">
+                    <i data-lucide="copy" class="w-4 h-4" id="copy-icon"></i>
+                    <span id="copy-btn-text">Copy Key</span>
+                </button>
+            </div>
+
+            <!-- Key Metadata Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left">
+                <div class="bg-surface-200/60 rounded-xl p-3 border border-white/5">
+                    <span class="text-[11px] text-slate-400 block mb-1">Duration</span>
+                    <span class="text-sm font-bold text-accent-400">{{ (key.duration_seconds / 3600)|round(1) }} Hour</span>
+                </div>
+                <div class="bg-surface-200/60 rounded-xl p-3 border border-white/5">
+                    <span class="text-[11px] text-slate-400 block mb-1">Status</span>
+                    <span class="text-sm font-bold text-emerald-400 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        Ready to Redeem
+                    </span>
+                </div>
+                <div class="bg-surface-200/60 rounded-xl p-3 border border-white/5 col-span-2 sm:col-span-1">
+                    <span class="text-[11px] text-slate-400 block mb-1">Role Revocation</span>
+                    <span class="text-sm font-bold text-slate-200">Auto after 1 hr</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step by Step Discord Instructions -->
+    <div class="glass-panel rounded-2xl p-6 sm:p-8 text-left mb-8 border border-white/5">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i data-lucide="help-circle" class="w-5 h-5 text-brand-400"></i>
+            How to Redeem in Discord
+        </h3>
+
+        <div class="space-y-4 text-xs sm:text-sm text-slate-300">
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-brand-500/20 text-brand-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 border border-brand-500/30">1</span>
+                <div>
+                    <span class="font-semibold text-white">Join our Discord server:</span>
+                    <p class="text-slate-400 text-xs mt-0.5">Click the "Join Discord Server" button below if you haven't joined yet.</p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-brand-500/20 text-brand-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 border border-brand-500/30">2</span>
+                <div>
+                    <span class="font-semibold text-white">Open any bot or command channel:</span>
+                    <p class="text-slate-400 text-xs mt-0.5">Head to <code class="text-accent-300 bg-black/40 px-1 py-0.5 rounded">#bot-commands</code> or any channel where bot commands are allowed.</p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-brand-500/20 text-brand-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 border border-brand-500/30">3</span>
+                <div>
+                    <span class="font-semibold text-white">Type the slash command:</span>
+                    <div class="mt-2 p-3 bg-black/60 rounded-xl font-mono text-xs text-accent-300 border border-white/10 flex items-center justify-between">
+                        <span>/redeem key:{{ key.key_string }}</span>
+                        <button onclick="copyCommand()" class="text-slate-400 hover:text-white transition-colors" title="Copy Command">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">4</span>
+                <div>
+                    <span class="font-semibold text-white">Role granted immediately:</span>
+                    <p class="text-slate-400 text-xs mt-0.5">The bot assigns the role instantly. When your 1 hour runs out, the bot safely removes the role automatically.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action CTAs -->
+        <div class="mt-8 pt-6 border-t border-surface-border flex flex-col sm:flex-row items-center justify-between gap-4">
+            <a href="{{ invite_url }}" target="_blank" class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold text-white bg-[#5865F2] hover:bg-[#4752c4] shadow-lg shadow-[#5865F2]/25 flex items-center justify-center gap-2 transition-all">
+                <i data-lucide="disc" class="w-4 h-4"></i>
+                Join Discord Server
+            </a>
+
+            <a href="/check" class="text-xs text-slate-400 hover:text-white transition-colors flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                Verify Key Status
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function copyKey() {
+        const key = document.getElementById("key-text").innerText.trim();
+        navigator.clipboard.writeText(key).then(() => {
+            const btnText = document.getElementById("copy-btn-text");
+            const btn = document.getElementById("copy-btn");
+            btnText.innerText = "COPIED!";
+            btn.classList.add("bg-emerald-600");
+            setTimeout(() => {
+                btnText.innerText = "Copy Key";
+                btn.classList.remove("bg-emerald-600");
+            }, 2500);
+        });
+    }
+
+    function copyCommand() {
+        const cmd = "/redeem key:{{ key.key_string }}";
+        navigator.clipboard.writeText(cmd).then(() => {
+            alert("Redeem command copied to clipboard!");
+        });
+    }
+</script>
+{% endblock %}

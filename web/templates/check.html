@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Check Key Validity - KeyHub{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 pt-16 pb-24 text-center">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-accent-500 p-0.5 mx-auto mb-6 shadow-xl shadow-brand-500/25">
+        <div class="w-full h-full bg-[#0d1017] rounded-[14px] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-7 h-7 text-accent-400"></i>
+        </div>
+    </div>
+
+    <h1 class="text-3xl font-extrabold text-white mb-3">Key Validity Checker</h1>
+    <p class="text-sm text-slate-400 mb-8">Enter your access key to verify its current status, time remaining, and redemption info.</p>
+
+    <!-- Search Form -->
+    <div class="glass-panel rounded-2xl p-6 border border-white/5 text-left mb-8">
+        <form method="GET" action="/check" class="space-y-4">
+            <div>
+                <label for="key" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Access Key</label>
+                <div class="relative">
+                    <input type="text" name="key" id="key" value="{{ search_key or '' }}" required placeholder="e.g. KH-XXXX-XXXX-XXXX" class="w-full bg-surface-100 border border-surface-border rounded-xl px-4 py-3 text-white font-mono text-sm focus:outline-none focus:border-brand-500 transition-colors uppercase">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-500">
+                        <i data-lucide="key" class="w-4 h-4"></i>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3 px-6 rounded-xl font-bold text-white text-sm bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 shadow-lg shadow-brand-500/25 transition-all">
+                Check Key Status
+            </button>
+        </form>
+    </div>
+
+    {% if search_key %}
+        {% if key_info %}
+            <div class="gradient-border p-1 text-left">
+                <div class="gradient-border-inner p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-surface-border">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Key Status</span>
+                        {% if key_info.status == 'unused' %}
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                Unused (Ready to Redeem)
+                            </span>
+                        {% elif key_info.status == 'active' %}
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                Currently Active
+                            </span>
+                        {% elif key_info.status == 'expired' %}
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-500/10 text-slate-400 border border-slate-500/20">
+                                Expired
+                            </span>
+                        {% else %}
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                                Revoked
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Key String:</span>
+                            <span class="font-mono text-white font-bold">{{ key_info.key_string }}</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Duration:</span>
+                            <span class="text-slate-200">{{ (key_info.duration_seconds / 3600)|round(1) }} Hours ({{ key_info.duration_seconds }}s)</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Created:</span>
+                            <span class="text-slate-200">{{ key_info.created_at_fmt }}</span>
+                        </div>
+                        {% if key_info.redeemed_at %}
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Redeemed At:</span>
+                            <span class="text-slate-200">{{ key_info.redeemed_at_fmt }}</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Expires At:</span>
+                            <span class="text-accent-400 font-semibold">{{ key_info.expires_at_fmt }}</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Redeemed By:</span>
+                            <span class="text-slate-200 font-mono">{{ key_info.redeemed_by_username or key_info.redeemed_by_user_id }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if key_info.status == 'unused' %}
+                        <div class="pt-3 border-t border-surface-border">
+                            <a href="{{ invite_url }}" target="_blank" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-[#5865F2] hover:bg-[#4752c4] flex items-center justify-center gap-2">
+                                <i data-lucide="disc" class="w-4 h-4"></i> Redeem in Discord (/redeem)
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div class="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm">
+                <i data-lucide="alert-triangle" class="w-6 h-6 mx-auto mb-2 text-rose-400"></i>
+                Key not found. Please double check that you typed the key correctly.
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

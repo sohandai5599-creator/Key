@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}LootLabs Checkpoint - KeyHub{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 pt-16 pb-24 text-center">
+    <!-- Lootlabs Card -->
+    <div class="gradient-border p-1 shadow-2xl shadow-brand-500/20">
+        <div class="gradient-border-inner p-8 sm:p-10">
+            <!-- Icon Header -->
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-accent-500 p-0.5 mx-auto mb-6 shadow-xl shadow-brand-500/30">
+                <div class="w-full h-full bg-[#0d1017] rounded-[14px] flex items-center justify-center">
+                    <i data-lucide="shield-alert" class="w-8 h-8 text-accent-400"></i>
+                </div>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-xs font-semibold text-brand-300 mb-3">
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                LootLabs Verification Portal
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+                Complete Verification
+            </h2>
+
+            <p class="text-sm text-slate-400 mb-6 leading-relaxed">
+                {% if is_real_lootlabs %}
+                    You are being redirected to our sponsor checkpoint. Complete the step to unlock your key.
+                {% else %}
+                    Follow the verification steps below to generate your <span class="text-white font-medium">{{ duration_hours }}-Hour access key</span>.
+                {% endif %}
+            </p>
+
+            <!-- Verification Progress Box -->
+            <div class="bg-surface-100 rounded-xl p-5 border border-surface-border text-left mb-6 space-y-4">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="text-slate-300 flex items-center gap-2">
+                        <i data-lucide="loader-2" class="w-4 h-4 text-brand-400 animate-spin"></i>
+                        Verification Progress
+                    </span>
+                    <span id="progress-percent" class="text-accent-400 font-mono">0%</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-brand-500 to-accent-400 h-full w-0 transition-all duration-300"></div>
+                </div>
+
+                <div class="space-y-2 pt-2 text-xs">
+                    <div id="check-session" class="flex items-center gap-2 text-slate-400">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span>Session Token Generated</span>
+                    </div>
+                    <div id="check-lootlab" class="flex items-center gap-2 text-slate-400">
+                        <i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0" id="step-lootlab-icon"></i>
+                        <span id="step-lootlab-text">Completing LootLabs Checkpoint...</span>
+                    </div>
+                    <div id="check-generate" class="flex items-center gap-2 text-slate-500">
+                        <i data-lucide="circle" class="w-4 h-4 shrink-0" id="step-gen-icon"></i>
+                        <span id="step-gen-text">Generate 1-Hour Key</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if is_real_lootlabs %}
+                <!-- Real LootLabs external redirect -->
+                <div class="space-y-3">
+                    <a href="{{ lootlab_url }}" id="real-redirect-btn" class="w-full py-3.5 px-6 rounded-xl font-bold text-white text-sm bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
+                        <span>Continue to LootLabs Sponsor</span>
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                    <p class="text-xs text-slate-500">Redirecting automatically in <span id="countdown">3</span> seconds...</p>
+                </div>
+            {% else %}
+                <!-- Simulated / Test Mode LootLabs -->
+                <div class="space-y-3">
+                    <form method="POST" action="/lootlab-callback" id="claim-form">
+                        <input type="hidden" name="session_id" value="{{ session_id }}">
+                        <button type="submit" id="claim-key-btn" disabled class="w-full py-4 px-6 rounded-xl font-bold text-white text-sm bg-slate-700 cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2">
+                            <i data-lucide="lock" class="w-4 h-4" id="btn-icon"></i>
+                            <span id="btn-text">Please wait (<span id="timer-count">5</span>s)...</span>
+                        </button>
+                    </form>
+                    <p class="text-xs text-slate-500">Demo/Test Mode Active &bull; No ads required</p>
+                </div>
+            {% endif %}
+
+            <div class="mt-8 pt-6 border-t border-surface-border flex items-center justify-between text-xs text-slate-500">
+                <span>Session: <code class="text-slate-400 font-mono">{{ session_id[:8] }}...</code></span>
+                <a href="/" class="text-slate-400 hover:text-white transition-colors">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const isReal = {{ 'true' if is_real_lootlabs else 'false' }};
+    const sessionId = "{{ session_id }}";
+
+    if (isReal) {
+        let count = 3;
+        const countdownEl = document.getElementById("countdown");
+        const interval = setInterval(() => {
+            count--;
+            if (countdownEl) countdownEl.innerText = count;
+            if (count <= 0) {
+                clearInterval(interval);
+                window.location.href = "{{ lootlab_url }}";
+            }
+        }, 1000);
+    } else {
+        // Simulated timer
+        let timeLeft = 5;
+        const totalTime = 5;
+        const timerCountEl = document.getElementById("timer-count");
+        const claimBtn = document.getElementById("claim-key-btn");
+        const btnText = document.getElementById("btn-text");
+        const progressBar = document.getElementById("progress-bar");
+        const progressPercent = document.getElementById("progress-percent");
+
+        const timer = setInterval(() => {
+            timeLeft--;
+            const percent = Math.min(100, Math.round(((totalTime - timeLeft) / totalTime) * 100));
+            progressBar.style.width = percent + "%";
+            progressPercent.innerText = percent + "%";
+            
+            if (timerCountEl) timerCountEl.innerText = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                // Unlock
+                progressBar.style.width = "100%";
+                progressPercent.innerText = "100%";
+                
+                // Update icons
+                const stepIcon = document.getElementById("step-lootlab-icon");
+                if (stepIcon) {
+                    stepIcon.setAttribute("data-lucide", "check-circle-2");
+                    stepIcon.className = "w-4 h-4 text-emerald-400 shrink-0";
+                }
+                const stepText = document.getElementById("step-lootlab-text");
+                if (stepText) stepText.innerText = "LootLabs Verified!";
+                
+                const genIcon = document.getElementById("step-gen-icon");
+                if (genIcon) {
+                    genIcon.setAttribute("data-lucide", "check-circle-2");
+                    genIcon.className = "w-4 h-4 text-emerald-400 shrink-0";
+                }
+                const genText = document.getElementById("step-gen-text");
+                if (genText) {
+                    genText.innerText = "Key Ready to Generate";
+                    genText.className = "text-slate-300 font-medium";
+                }
+
+                claimBtn.disabled = false;
+                claimBtn.className = "w-full py-4 px-6 rounded-xl font-bold text-white text-base bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 shadow-xl shadow-brand-500/30 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all duration-300 flex items-center justify-center gap-2 key-glow";
+                btnText.innerText = "Generate & Claim Key Now";
+                const btnIcon = document.getElementById("btn-icon");
+                if (btnIcon) {
+                    btnIcon.setAttribute("data-lucide", "sparkles");
+                }
+                lucide.createIcons();
+            }
+        }, 1000);
+    }
+</script>
+{% endblock %}

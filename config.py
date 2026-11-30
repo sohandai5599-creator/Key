@@ -1,4 +1,5 @@
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -17,9 +18,12 @@ DISCORD_INVITE_URL = os.getenv("DISCORD_INVITE_URL", "https://discord.gg/").stri
 # Web Server Configuration
 WEB_HOST = os.getenv("WEB_HOST", "0.0.0.0").strip()
 WEB_PORT = int(os.getenv("WEB_PORT", "8080"))
-BASE_URL = os.getenv("BASE_URL", "http://localhost:8080").rstrip("/")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123").strip()
-SECRET_KEY = os.getenv("SECRET_KEY", "keyhub-super-secret-key-9988").strip()
+_vercel_domain = os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL")
+_default_base_url = f"https://{_vercel_domain}" if _vercel_domain else "http://localhost:8080"
+BASE_URL = os.getenv("BASE_URL", _default_base_url).rstrip("/")
+# Public deployments must explicitly configure admin credentials.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "" if os.getenv("VERCEL") else "admin123").strip()
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip() or secrets.token_urlsafe(48)
 
 # Key Configuration
 DEFAULT_KEY_DURATION_HOURS = float(os.getenv("DEFAULT_KEY_DURATION_HOURS", "1.0"))

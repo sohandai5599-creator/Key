@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}KeyHub - Get Your Free Access Key{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20">
+    <!-- Hero Section -->
+    <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-50 border border-surface-border text-xs font-medium text-slate-300 mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Key Generation Online &bull; {{ duration_hours }} Hour Free Access</span>
+        </div>
+        
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
+            Generate Your <span class="bg-gradient-to-r from-brand-400 via-accent-400 to-brand-300 bg-clip-text text-transparent">Discord Access Key</span>
+        </h1>
+        
+        <p class="text-base sm:text-lg text-slate-400 leading-relaxed mb-8">
+            Complete a quick LootLabs checkpoint to claim an instant <span class="text-white font-semibold">{{ duration_hours }}-Hour access key</span>. 
+            Redeem it inside our Discord server to receive your role immediately with automated expiry management.
+        </p>
+
+        <!-- Main Action Box -->
+        <div class="p-1 rounded-2xl bg-gradient-to-r from-brand-600/40 via-accent-500/30 to-brand-600/40 shadow-2xl shadow-brand-500/20 max-w-xl mx-auto">
+            <div class="bg-[#0e121b] rounded-[15px] p-6 sm:p-8 text-center border border-white/5">
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <div class="p-3 rounded-xl bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                        <i data-lucide="shield-check" class="w-7 h-7"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-lg font-bold text-white">Tier Access Key</h3>
+                        <p class="text-xs text-slate-400">Duration: <span class="text-accent-400 font-semibold">{{ duration_hours }} Hour</span> &bull; Role: <span class="text-brand-300 font-medium">Automatic</span></p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <a href="/lootlab-gateway" class="w-full py-4 px-6 rounded-xl font-bold text-white text-base bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 shadow-xl shadow-brand-500/30 hover:shadow-brand-500/50 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-3 group">
+                        <i data-lucide="zap" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                        <span>Start LootLabs & Get Key</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    
+                    <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5 pt-1">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        Fast & safe verification &bull; Instant key upon completion
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Stats Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20">
+        <div class="glass-panel rounded-xl p-5 text-center">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Active Roles</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-white">{{ stats.active_keys }}</div>
+            <div class="text-xs text-emerald-400 flex items-center justify-center gap-1 mt-1">
+                <i data-lucide="activity" class="w-3 h-3"></i> Currently Active
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-xl p-5 text-center">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Keys Redeemed</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-accent-400">{{ stats.redeemed_today }}</div>
+            <div class="text-xs text-slate-400 flex items-center justify-center gap-1 mt-1">
+                <i data-lucide="calendar" class="w-3 h-3"></i> Today
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-xl p-5 text-center">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Total Keys Issued</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-brand-400">{{ stats.total_keys }}</div>
+            <div class="text-xs text-slate-400 flex items-center justify-center gap-1 mt-1">
+                <i data-lucide="database" class="w-3 h-3"></i> All Time
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-xl p-5 text-center">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Role Revocation</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400">100%</div>
+            <div class="text-xs text-emerald-400 flex items-center justify-center gap-1 mt-1">
+                <i data-lucide="cpu" class="w-3 h-3"></i> Automated
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-3">How To Get & Redeem Your Key</h2>
+            <p class="text-sm text-slate-400">Four straightforward steps from verification to getting your Discord role.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Step 1 -->
+            <div class="glass-panel rounded-xl p-5 relative border border-white/5 hover:border-brand-500/30 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-300 flex items-center justify-center font-bold text-sm mb-4 border border-brand-500/30">
+                    1
+                </div>
+                <h4 class="font-bold text-white text-base mb-2">Start LootLabs</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Click the button above to begin the verified LootLabs checkpoint.
+                </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="glass-panel rounded-xl p-5 relative border border-white/5 hover:border-accent-500/30 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-accent-500/20 text-accent-300 flex items-center justify-center font-bold text-sm mb-4 border border-accent-500/30">
+                    2
+                </div>
+                <h4 class="font-bold text-white text-base mb-2">Complete Tasks</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Follow the short sponsors on LootLabs. Once done, you get automatically redirected back.
+                </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="glass-panel rounded-xl p-5 relative border border-white/5 hover:border-brand-500/30 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold text-sm mb-4 border border-purple-500/30">
+                    3
+                </div>
+                <h4 class="font-bold text-white text-base mb-2">Get Generated Key</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Your unique 1-hour key is generated on screen. Click the 1-click button to copy it.
+                </p>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="glass-panel rounded-xl p-5 relative border border-white/5 hover:border-emerald-500/30 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-sm mb-4 border border-emerald-500/30">
+                    4
+                </div>
+                <h4 class="font-bold text-white text-base mb-2">Redeem on Discord</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Use <code class="text-accent-300 bg-white/5 px-1 py-0.5 rounded">/redeem key</code> in Discord. Your role is instantly assigned!
+                </p>
+            </div>
+        </div>
+
+        <!-- Discord Callout Banner -->
+        <div class="mt-12 p-6 rounded-2xl glass-panel border border-brand-500/30 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+                <div class="w-12 h-12 rounded-xl bg-[#5865F2] flex items-center justify-center text-white shrink-0 shadow-lg shadow-[#5865F2]/30">
+                    <i data-lucide="message-square" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Already have a key?</h3>
+                    <p class="text-xs text-slate-400">Head over to our Discord community and run the slash command to activate your role.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/check" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 bg-surface-50 hover:bg-surface-100 border border-surface-border transition-colors">
+                    Check Key Validity
+                </a>
+                <a href="{{ invite_url }}" target="_blank" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#5865F2] hover:bg-[#4752c4] shadow-lg shadow-[#5865F2]/25 transition-all">
+                    Open Discord
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
