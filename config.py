@@ -31,9 +31,9 @@ DEFAULT_KEY_DURATION_SECONDS = int(DEFAULT_KEY_DURATION_HOURS * 3600)
 KEY_PREFIX = os.getenv("KEY_PREFIX", "KH").strip().upper()
 
 # LootLabs Configuration
-LOOTLABS_LINK_URL = os.getenv("LOOTLABS_LINK_URL", "").strip()
+LOOTLABS_LINK_URL = os.getenv("LOOTLABS_LINK_URL", "https://lootdest.org/s?RlVpREPM").strip()
 LOOTLABS_API_KEY = os.getenv("LOOTLABS_API_KEY", "").strip()
-LOOTLABS_TEST_MODE = os.getenv("LOOTLABS_TEST_MODE", "true").lower() in ("true", "1", "yes")
+LOOTLABS_TEST_MODE = os.getenv("LOOTLABS_TEST_MODE", "false").lower() in ("true", "1", "yes")
 
 # Database Path
 # On Vercel or AWS Lambda, the local filesystem outside /tmp is read-only

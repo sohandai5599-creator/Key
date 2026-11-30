@@ -76,6 +76,27 @@ def set_bot_instance(bot):
 # PUBLIC ROUTES
 # ==========================================
 
+LOOTLABS_COOKIE = "keyhub_lootlabs"
+LOOTLABS_SESSION_MAX_AGE = 1800
+
+
+def redirect_to_lootlabs(request: Request, session_id: str):
+    # A fixed destination in LootLabs returns to /lootlab-callback. Remember
+    # which visitor started the checkpoint without inventing a callback parameter.
+    response = RedirectResponse(url=LOOTLABS_LINK_URL, status_code=303)
+    response.set_cookie(
+        LOOTLABS_COOKIE,
+        session_id,
+        max_age=LOOTLABS_SESSION_MAX_AGE,
+        path="/lootlab-callback",
+        httponly=True,
+        secure=bool(os.getenv("VERCEL")) or request.url.scheme == "https",
+        samesite="lax",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
 @app.get("/", response_class=HTMLResponse)
 async def home_page(request: Request):
     """Home landing page with server statistics and key generation CTA"""
@@ -94,10 +115,14 @@ async def home_page(request: Request):
 
 @app.get("/getkey")
 async def start_get_key(request: Request):
-    """Initiates a session and takes the user to LootLabs gateway"""
+    """Remember the visitor, then open the configured LootLabs checkpoint."""
     client_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "unknown")
     session_id = await db.create_lootlabs_session(client_ip, user_agent)
+    if not LOOTLABS_TEST_MODE:
+        if not LOOTLABS_LINK_URL:
+            raise HTTPException(status_code=503, detail="The checkpoint is temporarily unavailable. Please try again later.")
+        return redirect_to_lootlabs(request, session_id)
     return RedirectResponse(url=f"/lootlab-gateway?session={session_id}", status_code=303)
 
 
@@ -115,23 +140,18 @@ async def lootlab_gateway_page(request: Request, session: Optional[str] = None):
     if session_record["status"] == "completed" and session_record["claimed_key"]:
         return RedirectResponse(url=f"/claim?key={session_record['claimed_key']}")
 
-    is_real_lootlabs = bool(LOOTLABS_LINK_URL and not LOOTLABS_TEST_MODE)
-    lootlab_url = ""
-    if is_real_lootlabs:
-        # If publisher has a real lootlabs link, target callback URL
-        callback_url = f"{BASE_URL}/lootlab-callback?session={session}"
-        if "?" in LOOTLABS_LINK_URL:
-            lootlab_url = f"{LOOTLABS_LINK_URL}&callback={callback_url}"
-        else:
-            lootlab_url = f"{LOOTLABS_LINK_URL}?callback={callback_url}"
+    if not LOOTLABS_TEST_MODE:
+        if not LOOTLABS_LINK_URL:
+            raise HTTPException(status_code=503, detail="The checkpoint is temporarily unavailable. Please try again later.")
+        return redirect_to_lootlabs(request, session)
 
     return render_template(
         request,
         "lootlab.html",
         {
             "session_id": session,
-            "is_real_lootlabs": is_real_lootlabs,
-            "lootlab_url": lootlab_url,
+            "is_real_lootlabs": False,
+            "lootlab_url": "",
             "duration_hours": DEFAULT_KEY_DURATION_HOURS,
             "invite_url": DISCORD_INVITE_URL,
         }
@@ -142,18 +162,22 @@ async def lootlab_gateway_page(request: Request, session: Optional[str] = None):
 @app.get("/lootlab-callback")
 async def lootlab_callback(request: Request, session_id: Optional[str] = Form(None), session: Optional[str] = None):
     """
-    Called upon LootLabs completion:
-    - Validates session
-    - Creates a new 1-hour key
-    - Redirects user to the claim page
+    Landing destination configured in the publisher's LootLabs dashboard.
+    The browser cookie restores the visitor's session on the return trip.
+    This fixed destination flow does not independently verify task completion.
     """
-    sid = session_id or session or request.query_params.get("session") or request.query_params.get("session_id")
+    sid = request.cookies.get(LOOTLABS_COOKIE)
+    if LOOTLABS_TEST_MODE:
+        sid = sid or session_id or session or request.query_params.get("session_id")
     if not sid:
-        return RedirectResponse(url="/getkey")
+        raise HTTPException(status_code=400, detail="Start Get Key on this website, then complete LootLabs in the same browser.")
 
     session_record = await db.get_lootlabs_session(sid)
     if not session_record:
-        return RedirectResponse(url="/getkey")
+        raise HTTPException(status_code=400, detail="Your checkpoint session expired. Please return home and start Get Key again.")
+
+    if time.time() - session_record["created_at"] > LOOTLABS_SESSION_MAX_AGE:
+        raise HTTPException(status_code=400, detail="Your checkpoint session expired. Please return home and start Get Key again.")
 
     # If already completed, just send to claim
     if session_record["claimed_key"]:

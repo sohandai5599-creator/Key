@@ -33,7 +33,7 @@ an always-running host.
 
 - **🌐 KeyHub Modern Cyberpunk UI**: Sleek dark aesthetic with glowing accents, animated progress bars, live stats, and mobile responsiveness.
 - **🛡️ LootLabs Gateway Integration**:
-  - Secure anti-bypass session token creation.
+  - Browser session tracking for the LootLabs return trip.
   - Redirects users through your LootLabs link to monetize traffic.
   - Generates a unique 1-Hour key (e.g. `KH-7A9B-4D1C-8E2F`) immediately upon completion.
   - Built-in **Demo/Test Simulator** mode so you can test the full flow on `localhost` without needing ads!
@@ -159,15 +159,25 @@ When you are ready to earn from your LootLabs links:
 1. In your **LootLabs Dashboard**, create a new link.
 2. In the link settings, set the **Destination URL** to:
    ```
-   https://YOUR-DOMAIN.com/lootlab-callback?session={SESSION_ID}
+   https://key-mu-liart.vercel.app/lootlab-callback
    ```
-3. Copy your LootLabs short link URL (e.g. `https://loot-link.com/s?abcd1234`).
+3. The configured LootLabs link is `https://lootdest.org/s?RlVpREPM`.
 4. Update your `.env`:
    ```env
    LOOTLABS_TEST_MODE=false
-   LOOTLABS_LINK_URL=https://loot-link.com/s?abcd1234
+   LOOTLABS_LINK_URL=https://lootdest.org/s?RlVpREPM
    ```
 5. When users click **Start LootLabs & Get Key**, they will be directed through LootLabs, and when completed, redirected straight to their generated 1-hour key!
+
+The website opens the fixed LootLabs link directly and sets a 30-minute,
+HTTP-only browser cookie. After completion, LootLabs must redirect to the
+destination above in the same browser. The return handler restores the session
+from that cookie and displays the generated key. No `callback=` parameter is
+appended: LootLabs requires its destination to be configured in the publisher
+dashboard. This fixed destination flow does not independently prove task
+completion; authenticated provider postbacks or the encrypted Redirect API
+are needed for stronger completion verification. Temporary SQLite storage on
+Vercel can also lose sessions; use shared persistent storage for production.
 
 ---
 

@@ -13,5 +13,6 @@ main.py
 list_roles.py
 send_panel.py
 test_system.py
+test_lootlabs.py
 run.bat
 keyhub.service
